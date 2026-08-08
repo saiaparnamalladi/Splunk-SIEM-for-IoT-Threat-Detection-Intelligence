@@ -1,0 +1,29 @@
+#Statistics Table 1- Attack Risk Score & Severity
+
+index=main
+| stats
+    count as Events
+    avg(payload_bytes_per_second) as Traffic
+by Attack_type
+| eventstats max(Events) as MaxEvents max(Traffic) as MaxTraffic
+| eval EventScore=round((Events/MaxEvents)*100,2)
+| eval TrafficScore=round((Traffic/MaxTraffic)*100,2)
+| eval RiskScore=round((EventScore*0.6)+(TrafficScore*0.4),2)
+| eval Severity=case(
+    RiskScore>=75,"Critical",
+    RiskScore>=50,"High",
+    RiskScore>=25,"Medium",
+    true(),"Low"
+)
+| table Attack_type Events Traffic RiskScore Severity
+| sort -RiskScore
+
+#Statistics Table 2- Attack Insights
+
+index=main
+| stats
+    count as Events
+    avg(payload_bytes_per_second) as Avg_Traffic
+    avg(flow_duration) as Avg_Duration
+by Attack_type
+| sort -Avg_Traffic

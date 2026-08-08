@@ -1,0 +1,10 @@
+#Chart 1- Protocol Distribution
+
+index=main
+| stats count by proto
+
+#Chart 2- Attack Distribution
+
+index=main
+| stats count by Attack_Type 
+| sort -count 

@@ -1,0 +1,14 @@
+# KPI 1 - Total Events
+
+index=main
+| stats count as "Total Events"
+
+# KPI 2 - Total Attack Types
+
+index=main
+| stats dc(Attack_type) as "Total Attack Types"
+
+# KPI 3 - SSH Brute Force Events
+
+index=main Attack_type="Metasploit_Brute_Force_SSH"
+| stats count as "SSH Brute Force Events"

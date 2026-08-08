@@ -1,0 +1,35 @@
+#Column Chart 1- Service Distribution
+
+index = main service != "-"
+| stats count by service 
+| sort -count
+
+#Column Chart 2- Attack Distribution By Protocol
+
+index=main
+| stats count by Attack_type
+| sort -count
+| head 5
+
+#Column Chart 3- Highest Traffic Attack Types
+
+index=main
+| stats avg(payload_bytes_per_second) as "Avg_Traffic" by Attack_type
+| sort -Avg_Traffic
+
+#Column Chart 4- Most Targeted Ports
+
+index=main
+| eval Service_Port=case(
+    id_resp_p=="21","FTP (21)",
+    id_resp_p=="22","SSH (22)",
+    id_resp_p=="23","Telnet (23)",
+    id_resp_p=="53","DNS (53)",
+    id_resp_p=="80","HTTP (80)",
+    id_resp_p=="443","HTTPS (443)",
+    id_resp_p=="1883","MQTT (1883)",
+    true(), id.resp_p
+)
+| stats count by Service_Port
+| sort -count
+| head 10 
